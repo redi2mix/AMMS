@@ -29,7 +29,6 @@ and the dock will use SQLite for local storage.
 | `robot/` | Onboard ROS 2 workspace |
 | `dock_station/` | Dock ROS 2 workspace |
 | `firmware/` | Arduino drivetrain firmware |
-| `deployment/` | Planned local network deployment tools |
 | `docs/` | [Architecture](docs/architecture.md), [interfaces](docs/interfaces.md) and [status](docs/status.md) |
 
 ## Development status

@@ -77,5 +77,5 @@ over the local network to the destination Raspberry Pi. The Pi will run
 target workspace, verify it before activation and support rollback to a
 previous working version. The robot should require no direct GitHub access.
 
-Both scripts are empty. Transfer protocols, verification criteria, software
+The scripts are planned. Transfer protocols, verification criteria, software
 versions, detailed hardware specifications and calibration remain undecided.

@@ -8,13 +8,13 @@ works when progress is partial. See [architecture](architecture.md) for design i
 
 | Subsystem | Current state and limitations | Outstanding work |
 | --- | --- | --- |
-| Repository | Initial documentation and Git settings in place. CODEOWNERS is empty and no workflows exist. | Define ownership and automated checks when appropriate. |
+| Repository | Initial documentation and Git settings in place. | Define ownership and automated checks when appropriate. |
 | Robot | Planned. Six placeholder directories, no ROS packages or build manifests. | Establish the workspace and integrate sensing, motion, navigation, patrols and docking. |
 | Simulation | Planned. No models or scenarios. | Define robot geometry and validate hardware-compatible interfaces in Gazebo. |
 | Dock station | Planned. Six placeholder directories, no ROS packages or build manifests. | Implement scheduling, communication, detection, storage and dashboard integration. |
 | Firmware | Planned. Arduino Mega directory contains only a placeholder. | Confirm hardware details and define motor control, feedback and fault behavior. |
 | System integration | Planned. No agreed [interface contracts](interfaces.md). | Define communication, units, frames, failure handling and charging coordination. |
-| Deployment | Planned. Both scripts and the example configuration are empty. | Define local transfer, build, verification, activation and rollback. |
+| Deployment | Planned. No deployment tools implemented yet. | Define local transfer, build, verification, activation and rollback. |
 
 ## Validation
 

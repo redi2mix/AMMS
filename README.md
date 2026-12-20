@@ -1,5 +1,5 @@
 # AMMS
-Autonomous Mobile Monitoring System — UTDesign Team 2429
+Autonomous Mobile Monitoring System
 
 AMMS is an indoor monitoring robot paired with a stationary docking station.
 An operator will be able to record a route manually, select checkpoints and

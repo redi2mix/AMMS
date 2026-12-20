@@ -1,0 +1,21 @@
+# ROS 2 build artifacts
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local configuration and credentials
+.env
+*.local.yaml
+deployment/deployment.local
+
+# Runtime data
+/data/
+
+# Development environment
+.codex/
+.aws/

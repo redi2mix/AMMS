@@ -1,0 +1,58 @@
+# colcon workspace outputs
+/robot/build/
+/robot/install/
+/robot/log/
+/dock_station/build/
+/dock_station/install/
+/dock_station/log/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Firmware build products
+/firmware/**/build/
+/firmware/**/*.hex
+/firmware/**/*.elf
+/firmware/**/*.bin
+/firmware/**/*.o
+
+# Local settings and secrets
+/.aws/
+/.codex/
+.env
+.env.local
+.env.*.local
+credentials.json
+*.local.yaml
+*.local.yml
+/deployment/deployment.local
+
+# Runtime output and recordings
+/runtime/
+/robot/runtime/
+/dock_station/runtime/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*-wal
+*.sqlite*-shm
+*.db3
+*.mcap
+*.bag
+/robot/bags/
+/dock_station/bags/
+/robot/captures/
+/dock_station/captures/
+
+# Editor and OS temporary files
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

@@ -1,26 +1,25 @@
 # AMMS
+
 Autonomous Mobile Monitoring System
 
-AMMS is an indoor monitoring robot paired with a stationary docking station.
-An operator will be able to record a route manually, select checkpoints and
-schedule repeat patrols from a dashboard.
+AMMS pairs an indoor patrol robot with a stationary charging dock and an
+operator dashboard. An operator will use a wired controller to teach the
+robot a route on one floor and mark where to take photos.
 
 ## Intended capabilities
 
-- Map indoor spaces, localize the robot and avoid obstacles during patrols.
-- Capture checkpoint images, detect people and send notifications.
+- Start patrols on a schedule or with a button on the dock.
+- Map indoor spaces, track the robot's position and avoid obstacles.
+- Send checkpoint photos to the dock for person detection. Only the user
+  receives ntfy alerts. The design excludes live video and emergency dispatch.
 - Return to the dock autonomously for wireless charging.
 
 ## Planned architecture
 
-A Raspberry Pi 4 will run navigation on the robot using 2D LiDAR, wheel
-encoders, an IMU and time-of-flight sensors. An Arduino Mega 2560 will
-control the drivetrain. The robot will send camera images over an isolated
-wireless network to a Raspberry Pi 5 at the dock for processing.
-
-The proposed stack includes ROS 2, Nav2, SLAM Toolbox, Gazebo and RViz.
-Custom nodes will primarily use Python, firmware will use Arduino C++,
-and the dock will use SQLite for local storage.
+The Raspberry Pi 4 will run ROS 2, SLAM Toolbox and Nav2 using 2D LiDAR,
+wheel encoders, an IMU and a front time-of-flight sensor. An Arduino Mega
+2560 will control the drivetrain. The dock's Raspberry Pi 5 will manage
+schedules and run YOLO11n on stills received over the isolated network.
 
 ## Repository layout
 
@@ -29,11 +28,15 @@ and the dock will use SQLite for local storage.
 | `robot/` | Onboard ROS 2 workspace |
 | `dock_station/` | Dock ROS 2 workspace |
 | `firmware/` | Arduino drivetrain firmware |
-| `deployment/` | Planned local network deployment tools |
 | `docs/` | [Architecture](docs/architecture.md), [interfaces](docs/interfaces.md) and [status](docs/status.md) |
 
 ## Development status
 
-AMMS is in initial development. The repository contains documentation and
-directory placeholders. Neither workspace has buildable packages yet.
-Firmware and deployment scripts are also pending.
+AMMS is in initial development. The repository contains design documentation
+and the workspace layout. ROS 2 packages, firmware and deployment tools are
+still planned.
+
+## Acknowledgments
+
+[OpenAI Codex](https://openai.com/codex/) assisted with development,
+debugging and code refinement.

@@ -1,26 +1,38 @@
 # Interface register
 
-No interface names, message types or communication protocols have been agreed.
-Use the fields below as contracts emerge. Mark proposals as proposed and
-identify unresolved details explicitly.
+## Planned ROS 2 topics
 
-## ROS 2 interfaces
+| Topic | Data |
+| --- | --- |
+| `/cmd_vel` | Requested forward speed and turn rate from Nav2 during patrol |
+| `/scan` | 2D LiDAR ranges |
+| `/tof/front` | Front time-of-flight distance to nearby obstacles |
+| `/odometry` | Position and velocity estimated from wheel encoders |
+| `/imu` | Acceleration and orientation |
+| `/cam` | Compressed checkpoint stills only |
+| `/battery` | Pack temperature, current and voltage |
 
-Prefer existing ROS types. Add a row for each topic, service or action once
-there is a concrete need.
+Prefer standard ROS 2 message types. Each topic still needs a message type,
+publishers, subscribers, publication rate and quality of service settings.
 
-| Status | Kind and name | ROS type | Publisher, server or provider | Subscriber or client | Purpose and behavior |
-| --- | --- | --- | --- | --- | --- |
+## Planned communication links
 
-For topics, record rate and quality of service where relevant. For services
-and actions, describe requests or goals, responses or results, feedback,
-timeouts and cancellation as applicable.
+- **Robot and dock.** ROS 2 uses DDS. The Pi 4 uses a fixed IP address and
+  joins the isolated 2.4 GHz Wi-Fi network. The Pi 5 connects by Ethernet
+  to the GL-MT3000 OpenWrt router. The router admits known MAC addresses
+  and provides no internet gateway. Patrol commands and images stay local.
+- **Alerts.** Only the Pi 5 connects to both networks. It sends ntfy alerts
+  to the user's phone over home Wi-Fi.
+- **Drivetrain.** The Pi 4 communicates with the Arduino Mega 2560 over
+  USB serial. Packet format, feedback, timing and watchdog behavior remain open.
 
-## Communication protocols
+## Outstanding contracts
 
-Document the robot–dock and robot–controller links separately as decisions
-are made. Record endpoints, direction, transport, payload encoding, timing,
-acknowledgments and behavior on disconnect or invalid data.
+Patrol requests, charge confirmation and dashboard commands still need
+explicit contracts. Specify endpoints, direction, transport, payload encoding,
+timing, acknowledgments and behavior on disconnect or invalid data.
+For services and actions, document requests or goals, responses or results,
+feedback, timeouts and cancellation where applicable.
 
 ## Units and coordinate frames
 

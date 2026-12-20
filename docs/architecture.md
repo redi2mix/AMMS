@@ -1,29 +1,31 @@
-# Proposed system architecture
+# System architecture
 
-AMMS will divide work between the mobile robot and its stationary dock.
-The diagram shows intended responsibilities and data flow. The package
-directories are placeholders. See [current status](status.md) for progress.
+The robot will navigate and execute patrols locally. The dock will manage
+schedules, analyze checkpoint images and provide the operator dashboard.
+See [development status](status.md) for implementation and validation progress.
 
 ```mermaid
 flowchart LR
     subgraph Robot
-        Sensors[LiDAR, encoders, IMU and ToF] --> Pi4[Raspberry Pi 4]
-        Camera --> Pi4
-        Pi4 <-->|Motion commands and feedback| Mega[Arduino Mega 2560]
-        Mega --> Motors
+        Sensors[LiDAR, encoders, IMU and front ToF] --> Pi4[Raspberry Pi 4]
+        Controller[Wired controller] --> Pi4
+        Camera[Pan-tilt camera] --> Pi4
+        Pi4 <-->|USB serial| Mega[Arduino Mega 2560]
+        Mega --> Driver[Cytron MDD10A] --> Motors[Four motors]
+        Battery[Robot battery] -->|Telemetry| Pi4
     end
     subgraph Dock
-        Pi5[Raspberry Pi 5] --> DB[(SQLite)]
+        Button[Start button] --> Pi5[Raspberry Pi 5]
         UI[Dashboard] <--> Pi5
-        Pi5 --> Alerts[Notifications]
-        Charger[Wireless charger]
+        Charger[Charging pad]
     end
-    Pi5 -->|Scheduled patrol requests| Pi4
-    Pi4 -->|Checkpoint images and patrol status| Pi5
-    Charger -.->|Power when docked| RobotPower[Robot battery]
+    Pi5 -->|Patrol requests| Pi4
+    Pi4 -->|Checkpoint stills| Pi5
+    Pi5 -->|Home Wi-Fi| Alerts[ntfy] --> Phone[User phone]
+    Charger -.->|Wireless power| Battery
 ```
 
-## Responsibility boundaries
+## Processing and control
 
 - The Pi 4 will run mapping, localization, obstacle avoidance and navigation
   close to the sensors. Motion decisions should not require a round trip
@@ -31,16 +33,38 @@ flowchart LR
 - The Mega 2560 will handle low-level motor control so Linux scheduling and
   navigation workloads do not determine motor control timing.
 - The Pi 5 will process checkpoint images to leave onboard compute capacity
-  for navigation. The dock will own schedules and persistent records.
-  The robot will manage execution of each patrol, including docking.
+  for navigation. The dock will store schedules and patrol records.
 
-An operator will manually record a route and mark checkpoints. When a patrol
-is due, the dock will request execution. The robot will follow the route,
-capture checkpoint images and return to charge. The dock will evaluate
-images for people and make results available for notifications and review.
-Network loss behavior and charging coordination remain open design questions.
+## Planned patrol sequence
 
-## Planned ROS 2 workspaces
+1. **Teach the route.** The operator drives on one floor with a wired controller,
+   marks photo checkpoints and saves the route. SLAM Toolbox builds the map.
+2. **Start a patrol.** A schedule or dock button triggers a patrol request.
+   The robot checks battery voltage before departure.
+3. **Navigate.** Nav2 plans between checkpoints using LiDAR, wheel odometry
+   and IMU data. A front time-of-flight sensor detects low obstacles.
+   Four 12 V motors drive two tracks with one driver channel and one
+   encoder per side.
+4. **Monitor checkpoints.** The pan-tilt camera captures 1080p at 30 fps.
+   The Pi 4 sends only compressed checkpoint stills to the dock.
+   The Pi 5 runs YOLO11n at 640 × 640 and sends the user an ntfy alert
+   when it detects a person. BME280 temperature and YAMNet sound
+   classification are secondary inputs. Their alert rules remain open.
+
+## Docking and charging requirements
+
+After a patrol or on low voltage, Nav2 brings the robot to a staging pose
+facing the dock. The robot aligns using LiDAR and drives straight onto the
+pad. The receiver and LTC4162-F charge the 12 V, 10 Ah LiFePO₄ pack.
+The dock verifies charging using battery current. If charging is needed
+but no current flows, the robot backs away and repeats the sequence from
+staging.
+
+High pack temperature must trigger a protective override. Before hardware
+trials, define voltage and temperature thresholds, override actions, docking
+retry limits, timeouts and safe behavior on failure or network loss.
+
+## Proposed ROS 2 workspaces
 
 Build each workspace independently with colcon. Keep configuration in the
 package that consumes it. Custom nodes will primarily use Python. Prefer
@@ -63,11 +87,11 @@ custom contract is necessary. Record agreed contracts in [interfaces.md](interfa
 | Directory | Responsibility |
 | --- | --- |
 | `amms_communication` | Exchange patrol requests, status and images with the robot |
-| `amms_dashboard` | Present monitoring data, scheduling controls and detection alerts |
+| `amms_dashboard` | Provide the operator dashboard. Proposed features include monitoring data, scheduling controls and detection alerts |
 | `amms_detection` | Detect people in images. Keep algorithms independently testable without ROS and isolate ROS integration in an adapter |
 | `amms_dock_bringup` | Launch and coordinate dock components |
-| `amms_scheduling` | Manage schedules and request patrols when due |
-| `amms_storage` | Manage local SQLite persistence for schedules and patrol records |
+| `amms_scheduling` | Request patrols on schedule or on a dock button press |
+| `amms_storage` | Store schedules and patrol records locally. SQLite is a candidate |
 
 ## Proposed deployment
 
@@ -77,5 +101,5 @@ over the local network to the destination Raspberry Pi. The Pi will run
 target workspace, verify it before activation and support rollback to a
 previous working version. The robot should require no direct GitHub access.
 
-The scripts are planned. Transfer protocols, verification criteria, software
-versions, detailed hardware specifications and calibration remain undecided.
+The scripts are planned. Deployment protocols, verification criteria,
+software versions and calibration remain open.

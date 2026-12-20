@@ -37,3 +37,8 @@ and the dock will use SQLite for local storage.
 AMMS is in initial development. The repository contains documentation and
 directory placeholders. Neither workspace has buildable packages yet.
 Firmware and deployment scripts are also pending.
+
+## Acknowledgments
+
+[OpenAI Codex](https://openai.com/codex/) assisted with development,
+debugging and code refinement.
